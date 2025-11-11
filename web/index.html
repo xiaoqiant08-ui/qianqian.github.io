@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lyrics Interaction</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: black;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+    <!-- 引入 p5.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+  </head>
+  <body>
+    <script>
+      let font;
+      let lyrics1;
+      let x = [];
+      let y = [];
+      let x1 = [];
+      let y1 = [];
+      let phrase = [];
+      let maxnum = 0;
+      let sp;
+      let d;
+      let character = [];
+      let charFrameRate = [];
+      let Alpha = [];
+      let R = [];
+      let G = [];
+      let B = [];
+      let clicked = [];
+
+      function preload() {
+        font = loadFont("courbd.ttf");
+        lyrics1 = loadStrings("lyrics.txt");
+      }
+
+      function setup() {
+        createCanvas(400, 600);
+        textFont(font);
+        textSize(18);
+        fill("#2070E4");
+        frameRate(20);
+
+        lyrics1 = lyrics1.join(" ");
+        lyrics1 = lyrics1.split(/\s+/);
+
+        for (let i = 0; i < lyrics1.length; i++) {
+          x[i] = random(width);
+          y[i] = random(height);
+          phrase.push(lyrics1[i]);
+          clicked[i] = false;
+        }
+      }
+
+      function mousePressed() {
+        for (let i = 0; i < maxnum; i++) {
+          d = dist(mouseX, mouseY, x[i], y[i]);
+          if (d < 40) {
+            sp = phrase[i];
+            clicked[i] = true;
+            for (let j = 0; j < sp.length; j++) {
+              character.push(sp[j]);
+              x1.push(x[i] + j * 10);
+              y1.push(y[i]);
+              charFrameRate.push(60);
+              Alpha.push(255);
+              R.push(random(100, 255));
+              G.push(random(100, 255));
+              B.push(random(100, 255));
+            }
+          }
+        }
+      }
+
+      function draw() {
+        background(0);
+
+        if (frameCount % 10 === 0 && maxnum < phrase.length) {
+          maxnum++;
+        }
+
+        for (let i = 0; i < maxnum; i++) {
+          if (!clicked[i]) {
+            text(phrase[i], x[i] + random(10, 20), y[i] + random(10, 20));
+          }
+        }
+
+        for (let i = 0; i < character.length; i++) {
+          x1[i] += random(-2, 2);
+          y1[i] += random(-2, 2);
+          Alpha[i] -= 1;
+          fill(R[i], G[i], B[i], Alpha[i]);
+          text(character[i], x1[i], y1[i]);
+        }
+
+        filter(BLUR, 1);
+      }
+    </script>
+  </body>
+</html>
